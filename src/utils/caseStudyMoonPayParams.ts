@@ -1,7 +1,8 @@
 import { CaseStudyTokenKey, moonPayCodeForToken } from './caseStudyCrypto';
+import { getMoonPayEnvironment } from './moonPayConfig';
 
 function moonPayEnvironment(): 'sandbox' | 'production' {
-  return process.env.REACT_APP_MOONPAY_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
+  return getMoonPayEnvironment();
 }
 
 function formatFiatAmount(amount: number): string {

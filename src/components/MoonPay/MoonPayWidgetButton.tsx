@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { loadMoonPay } from '@moonpay/moonpay-js';
 import type { MoonPayWebSdk } from '@moonpay/moonpay-js';
+import { getMoonPayApiKey, getMoonPayEnvironment, getMoonPayWidgetBaseUrl } from '../../utils/moonPayConfig';
+import { ensureMoonPaySdk, openMoonPayHostedCheckout } from '../../utils/loadMoonPaySdk';
+
+type MoonPayInit = (config: unknown) => MoonPayWebSdk;
 
 export type MoonPayFlow = 'buy' | 'sell';
 
@@ -20,12 +23,30 @@ export interface MoonPayWidgetButtonProps {
   autoOpen?: boolean;
 }
 
-function moonPayEnvironment(): 'sandbox' | 'production' {
-  return process.env.REACT_APP_MOONPAY_ENVIRONMENT === 'production' ? 'production' : 'sandbox';
-}
+function buildWidgetParams(
+  apiKey: string,
+  extraParams: Record<string, string>,
+  flow: MoonPayFlow,
+  signature?: string,
+): Record<string, string> {
+  const env = getMoonPayEnvironment();
+  const params: Record<string, string> = {
+    apiKey,
+    theme: 'dark',
+    ...(signature ? { signature } : {}),
+    ...extraParams,
+  };
 
-function moonPayApiKey(): string {
-  return (process.env.REACT_APP_MOONPAY_API_KEY ?? '').trim();
+  if (flow === 'buy' && !params.defaultCurrencyCode) {
+    params.defaultCurrencyCode = 'usdc_polygon';
+  }
+
+  // Unsigned wallet prefill requires server-side URL signing — skip for local sandbox demo.
+  if (!signature && env === 'sandbox' && params.walletAddress) {
+    delete params.walletAddress;
+  }
+
+  return params;
 }
 
 const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
@@ -52,6 +73,25 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
     sdkRef.current = null;
   }, []);
 
+  const openHostedFallback = useCallback(
+    (apiKey: string) => {
+      if (!extraParams) return false;
+
+      const params = buildWidgetParams(apiKey, extraParams, flow, signature);
+      delete params.theme;
+
+      const opened = openMoonPayHostedCheckout(params);
+      if (!opened) {
+        setError('Popup blocked. Allow popups for localhost and try again.');
+        return false;
+      }
+
+      setError(null);
+      return true;
+    },
+    [extraParams, flow, signature],
+  );
+
   const openWidget = useCallback(async () => {
     if (disabled || launching || typeof window === 'undefined') return;
     if (!extraParams?.baseCurrencyCode) {
@@ -59,7 +99,7 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
       return;
     }
 
-    const apiKey = moonPayApiKey();
+    const apiKey = getMoonPayApiKey();
     if (!apiKey) {
       setError('MoonPay is not configured. Set REACT_APP_MOONPAY_API_KEY in your environment.');
       return;
@@ -69,11 +109,7 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
     setLaunching(true);
 
     try {
-      const moonPayInit = await loadMoonPay();
-      if (!moonPayInit) {
-        throw new Error('MoonPay SDK unavailable');
-      }
-
+      const moonPayInit = (await ensureMoonPaySdk()) as MoonPayInit;
       cleanup();
 
       const handlers = {
@@ -85,15 +121,11 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
         },
       };
 
-      const env = moonPayEnvironment();
+      const env = getMoonPayEnvironment();
+      const widgetBaseUrl = getMoonPayWidgetBaseUrl();
       const widgetParams = {
-        apiKey,
-        theme: 'dark' as const,
-        ...(signature ? { signature } : {}),
-        ...extraParams,
-        ...(flow === 'buy' && !extraParams.defaultCurrencyCode
-          ? { defaultCurrencyCode: 'usdc_polygon' }
-          : {}),
+        ...buildWidgetParams(apiKey, extraParams, flow, signature),
+        baseOrigin: widgetBaseUrl,
       };
 
       let sdk: MoonPayWebSdk | null | undefined;
@@ -103,6 +135,7 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
           flow: 'buy',
           environment: env,
           variant: 'overlay',
+          baseOrigin: widgetBaseUrl,
           params: widgetParams,
           handlers,
         });
@@ -111,6 +144,7 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
           flow: 'sell',
           environment: env,
           variant: 'overlay',
+          baseOrigin: widgetBaseUrl,
           params: {
             ...widgetParams,
             defaultBaseCurrencyCode: extraParams.defaultCurrencyCode ?? 'eth',
@@ -126,15 +160,21 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
       sdkRef.current = sdk;
       sdk.show();
     } catch (e) {
-      console.error('MoonPay open failed', e, extraParams);
-      if (mountedRef.current) {
+      console.error('MoonPay overlay failed, trying hosted checkout', e, extraParams);
+
+      const usedFallback = openHostedFallback(apiKey);
+      if (!usedFallback && mountedRef.current) {
         const message = e instanceof Error ? e.message : 'Could not open MoonPay';
-        setError(message.includes('MoonPay') ? message : 'Could not open MoonPay. Refresh and try again.');
+        setError(
+          message.includes('MoonPay') || message.includes('ad block')
+            ? message
+            : 'Could not open MoonPay. Disable ad blockers, allow popups, and try again.',
+        );
       }
     } finally {
       if (mountedRef.current) setLaunching(false);
     }
-  }, [cleanup, disabled, extraParams, flow, launching, onClose, onSuccess, signature]);
+  }, [cleanup, disabled, extraParams, flow, launching, onClose, onSuccess, openHostedFallback, signature]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -160,7 +200,7 @@ const MoonPayWidgetButton: React.FC<MoonPayWidgetButtonProps> = ({
         onClick={() => void openWidget()}
         disabled={disabled || launching || !extraParams?.baseCurrencyCode}
       >
-        {launching ? 'Opening MoonPay…' : (label ?? defaultLabel)}
+        {launching ? 'Opening checkout…' : (label ?? defaultLabel)}
       </button>
       {error && (
         <p className="mt-1 mb-0 text-[11px] text-red-600" role="alert">

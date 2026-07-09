@@ -14,6 +14,7 @@ import {
   getProviderById,
 } from '../utils/caseStudyProviders';
 import { buildCaseStudyMoonPayParams } from '../utils/caseStudyMoonPayParams';
+import { isMoonPayConfigured } from '../utils/moonPayConfig';
 import { cn } from '../utils/cn';
 
 const MIN_AMOUNT = 20;
@@ -221,7 +222,7 @@ const BuyCryptoPageContent: React.FC = () => {
               </button>
             )}
 
-            {!process.env.REACT_APP_MOONPAY_API_KEY && (
+            {!isMoonPayConfigured() && (
               <p className="mt-4 text-sm text-amber-700" role="alert">
                 Payment provider is not configured in this environment.
               </p>
