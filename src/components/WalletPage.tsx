@@ -17,6 +17,7 @@ import { clearSessionMnemonic, setSessionMnemonic } from '../utils/caseStudySess
 const WalletPageContent: React.FC = () => {
   const navigate = useNavigate();
   const wallet = getCaseStudyWallet();
+  const walletAddress = wallet?.address;
   const [balances, setBalances] = useState<TokenBalance[]>([]);
   const [loadingBalances, setLoadingBalances] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -24,20 +25,20 @@ const WalletPageContent: React.FC = () => {
   const [revealedPhrase, setRevealedPhrase] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(isWalletSessionUnlocked());
 
-  const loadBalances = useCallback(async () => {
-    if (!wallet) return;
-    setLoadingBalances(true);
+  const loadBalances = useCallback(async (showLoading = false) => {
+    if (!walletAddress) return;
+    if (showLoading) setLoadingBalances(true);
     try {
-      const data = await fetchTokenBalances(wallet.address);
+      const data = await fetchTokenBalances(walletAddress);
       setBalances(data);
     } finally {
       setLoadingBalances(false);
     }
-  }, [wallet]);
+  }, [walletAddress]);
 
   useEffect(() => {
     document.title = 'Layer2wallet · Wallet';
-    void loadBalances();
+    void loadBalances(true);
   }, [loadBalances]);
 
   if (!wallet) return null;
@@ -77,8 +78,8 @@ const WalletPageContent: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <div className="overflow-hidden rounded-2xl border border-[#dbeafe] bg-white shadow-lg">
-        <div className="bg-gradient-to-br from-[#1f2937] to-[#111827] px-6 py-8 text-white">
+      <div className="overflow-hidden rounded-2xl border border-[#c7d0fc] bg-white shadow-lg">
+        <div className="bg-gradient-to-br from-[#536CF1] to-[#4558d4] px-6 py-8 text-white">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <p className="mb-1 text-xs uppercase tracking-wide text-white/60">Welcome back</p>
@@ -103,8 +104,8 @@ const WalletPageContent: React.FC = () => {
               <h2 className="mb-0 text-sm font-bold text-[#111827]">Tokens</h2>
               <button
                 type="button"
-                onClick={() => void loadBalances()}
-                className="inline-flex items-center gap-1 text-xs text-[#2297D1]"
+                onClick={() => void loadBalances(false)}
+                className="inline-flex items-center gap-1 text-xs text-[#536CF1]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Refresh
@@ -138,7 +139,7 @@ const WalletPageContent: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void copyAddress()}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#2297D1]"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#536CF1]"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? 'Copied' : 'Copy address'}
@@ -151,7 +152,7 @@ const WalletPageContent: React.FC = () => {
             <button
               type="button"
               onClick={() => setUnlockOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#d1d5db] px-4 py-2 text-xs font-medium text-[#374151] hover:bg-[#f9fafb]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#c7d0fc] bg-[#eff1fe] px-4 py-2 text-xs font-medium text-[#536CF1] hover:bg-[#e0e6fd]"
             >
               <KeyRound className="h-3.5 w-3.5" />
               Show recovery phrase
@@ -160,7 +161,7 @@ const WalletPageContent: React.FC = () => {
               <button
                 type="button"
                 onClick={lockWallet}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#d1d5db] px-4 py-2 text-xs font-medium text-[#374151] hover:bg-[#f9fafb]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#c7d0fc] px-4 py-2 text-xs font-medium text-[#536CF1] hover:bg-[#eff1fe]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Lock wallet
@@ -189,7 +190,7 @@ const WalletPageContent: React.FC = () => {
             </div>
           )}
 
-          <Link to="/" className="text-xs text-[#2297D1] no-underline hover:underline">
+          <Link to="/" className="text-xs text-[#536CF1] no-underline hover:underline">
             Back to home
           </Link>
         </div>

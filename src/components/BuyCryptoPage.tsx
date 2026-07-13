@@ -52,12 +52,12 @@ const BuyCryptoPageContent: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#2297D1] no-underline hover:underline">
+      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#536CF1] no-underline hover:underline">
         <ArrowLeft className="h-4 w-4" />
         Back to wallet
       </Link>
 
-      <div className="rounded-2xl border border-[#dbeafe] bg-white p-6 shadow-lg sm:p-8">
+      <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Buy crypto</h1>
         <p className="mb-6 text-sm text-[#6b7280]">
           Add crypto to your wallet. Card checkout opens on a secure external payment page.
@@ -69,7 +69,7 @@ const BuyCryptoPageContent: React.FC = () => {
               key={n}
               className={cn(
                 'h-1.5 flex-1 rounded-full',
-                step >= n ? 'bg-[#2297D1]' : 'bg-[#e5e7eb]',
+                step >= n ? 'bg-[#536CF1]' : 'bg-[#e5e7eb]',
               )}
             />
           ))}
@@ -108,7 +108,7 @@ const BuyCryptoPageContent: React.FC = () => {
                     onClick={() => setTokenKey(key)}
                     className={cn(
                       'rounded-xl border px-4 py-3 text-left text-sm font-semibold',
-                      tokenKey === key ? 'border-[#2297D1] bg-[#eff6ff] text-[#1d4ed8]' : 'border-[#e5e7eb] bg-white text-[#374151]',
+                      tokenKey === key ? 'border-[#536CF1] bg-[#eff1fe] text-[#536CF1]' : 'border-[#e5e7eb] bg-white text-[#374151]',
                     )}
                   >
                     {CASE_STUDY_TOKENS[key].symbol}
@@ -130,7 +130,7 @@ const BuyCryptoPageContent: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="w-full rounded-xl bg-[#2297D1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2]"
+              className="w-full rounded-xl bg-[#536CF1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#4558d4]"
             >
               Continue
             </button>
@@ -149,7 +149,7 @@ const BuyCryptoPageContent: React.FC = () => {
                   onClick={() => method.enabled && setPaymentMethod(method.id)}
                   className={cn(
                     'flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left',
-                    paymentMethod === method.id ? 'border-[#2297D1] bg-[#eff6ff]' : 'border-[#e5e7eb] bg-white',
+                    paymentMethod === method.id ? 'border-[#536CF1] bg-[#eff1fe]' : 'border-[#e5e7eb] bg-white',
                     !method.enabled && 'cursor-not-allowed opacity-50',
                   )}
                 >
@@ -170,7 +170,7 @@ const BuyCryptoPageContent: React.FC = () => {
                 type="button"
                 onClick={() => setStep(3)}
                 disabled={paymentMethod !== 'card'}
-                className="flex-1 rounded-xl bg-[#2297D1] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2] disabled:bg-[#9ca3af]"
+                className="flex-1 rounded-xl bg-[#536CF1] px-4 py-3 text-sm font-semibold text-white hover:bg-[#4558d4] disabled:bg-[#9ca3af]"
               >
                 Continue
               </button>
@@ -190,7 +190,7 @@ const BuyCryptoPageContent: React.FC = () => {
                   onClick={() => provider.enabled && setProviderId(provider.id)}
                   className={cn(
                     'flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left',
-                    providerId === provider.id ? 'border-[#2297D1] bg-[#eff6ff]' : 'border-[#e5e7eb] bg-white',
+                    providerId === provider.id ? 'border-[#536CF1] bg-[#eff1fe]' : 'border-[#e5e7eb] bg-white',
                     !provider.enabled && 'cursor-not-allowed opacity-50',
                   )}
                 >
@@ -212,7 +212,7 @@ const BuyCryptoPageContent: React.FC = () => {
               <MoonPayWidgetButton
                 flow="buy"
                 label={`Continue with ${selectedProvider?.label ?? 'provider'}`}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#2297D1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#536CF1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#4558d4] disabled:opacity-60"
                 extraParams={moonPayParams}
                 onSuccess={handleSuccess}
               />

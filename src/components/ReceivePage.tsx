@@ -25,12 +25,12 @@ const ReceivePageContent: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#2297D1] no-underline hover:underline">
+      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#536CF1] no-underline hover:underline">
         <ArrowLeft className="h-4 w-4" />
         Back to wallet
       </Link>
 
-      <div className="rounded-2xl border border-[#dbeafe] bg-white p-6 text-center shadow-lg sm:p-8">
+      <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 text-center shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Receive crypto</h1>
         <p className="mb-6 text-sm text-[#6b7280]">
           Share this address to receive USDT or USDC on Polygon into your non-custodial wallet.
@@ -45,7 +45,7 @@ const ReceivePageContent: React.FC = () => {
         <button
           type="button"
           onClick={() => void copyAddress()}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#2297D1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#536CF1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#4558d4]"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy address'}

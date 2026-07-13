@@ -5,7 +5,9 @@ import {
 } from './caseStudyWallet';
 
 const POLYGON_RPC =
-  process.env.REACT_APP_POLYGON_RPC_URL || 'https://polygon-mainnet.g.alchemy.com/v2/demo';
+  process.env.REACT_APP_POLYGON_RPC_URL || 'https://polygon-bor-rpc.publicnode.com';
+
+let polygonProvider: ethers.JsonRpcProvider | null = null;
 
 const ERC20_ABI = [
   'function transfer(address to, uint256 amount) external returns (bool)',
@@ -123,7 +125,10 @@ export async function createWalletRecord(
 }
 
 export function getPolygonProvider(): ethers.JsonRpcProvider {
-  return new ethers.JsonRpcProvider(POLYGON_RPC);
+  if (!polygonProvider) {
+    polygonProvider = new ethers.JsonRpcProvider(POLYGON_RPC, 137, { staticNetwork: true });
+  }
+  return polygonProvider;
 }
 
 export async function getWalletFromMnemonic(mnemonic: string) {

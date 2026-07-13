@@ -75,12 +75,12 @@ const SendCryptoPageContent: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#2297D1] no-underline hover:underline">
+      <Link to="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-[#536CF1] no-underline hover:underline">
         <ArrowLeft className="h-4 w-4" />
         Back to wallet
       </Link>
 
-      <div className="rounded-2xl border border-[#dbeafe] bg-white p-6 shadow-lg sm:p-8">
+      <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Send crypto</h1>
         <p className="mb-6 text-sm text-[#6b7280]">
           Withdraw from your non-custodial wallet. Transactions are signed locally with your recovery phrase.
@@ -95,7 +95,7 @@ const SendCryptoPageContent: React.FC = () => {
               href={`https://polygonscan.com/tx/${txHash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mr-3 text-sm text-[#2297D1] no-underline hover:underline"
+              className="mr-3 text-sm text-[#536CF1] no-underline hover:underline"
             >
               View on Polygonscan
             </a>
@@ -156,7 +156,7 @@ const SendCryptoPageContent: React.FC = () => {
               onClick={startSend}
               className={cn(
                 'w-full rounded-xl px-6 py-3 text-sm font-semibold text-white',
-                loading ? 'bg-[#9ca3af]' : 'bg-[#2297D1] hover:bg-[#1d81b2]',
+                loading ? 'bg-[#9ca3af]' : 'bg-[#536CF1] hover:bg-[#4558d4]',
               )}
             >
               {loading ? 'Sending…' : 'Send'}

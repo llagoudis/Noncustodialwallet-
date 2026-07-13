@@ -58,7 +58,7 @@ const ImportWalletPage: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <div className="rounded-2xl border border-[#dbeafe] bg-white p-6 shadow-lg sm:p-8">
+      <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Import wallet</h1>
         <p className="mb-6 text-sm text-[#6b7280]">
           Restore a non-custodial wallet using your recovery phrase. Your phrase is encrypted on this device only.
@@ -100,14 +100,14 @@ const ImportWalletPage: React.FC = () => {
           type="button"
           disabled={loading}
           onClick={() => void importWallet()}
-          className="mb-4 w-full rounded-xl bg-[#2297D1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2] disabled:opacity-60"
+          className="mb-4 w-full rounded-xl bg-[#536CF1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#4558d4] disabled:opacity-60"
         >
           {loading ? 'Importing…' : 'Import wallet'}
         </button>
 
         <p className="mb-0 text-center text-sm text-[#6b7280]">
           Need a new wallet?{' '}
-          <Link to="/create-wallet" className="text-[#2297D1]">
+          <Link to="/create-wallet" className="text-[#536CF1]">
             Create wallet
           </Link>
         </p>

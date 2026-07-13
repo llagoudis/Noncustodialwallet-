@@ -1,5 +1,5 @@
 :root {
-  --brand-blue: #2563eb;
+  --brand-blue: #536CF1;
 }
 
 body {
@@ -8,7 +8,7 @@ body {
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 40%, #e2e8f0 100%);
+  background: linear-gradient(180deg, #eff1fe 0%, #f8fafc 40%, #e8ebf7 100%);
   min-height: 100vh;
 }
 
