@@ -1,9 +1,8 @@
 import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, Wallet, X } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { clearCaseStudyWallet, getCaseStudyWallet } from '../utils/caseStudyWallet';
-import logoUrl from '../assets/logo-layer2wallet.png';
 
 const navItems = [
   { label: 'My wallet', to: '/wallet' },
@@ -28,14 +27,13 @@ const SiteHeader: React.FC = () => {
   {/* Logo */}
   <Link
     to="/"
-    className="flex shrink-0 items-center no-underline"
+    className="flex shrink-0 items-center gap-2.5 no-underline"
     aria-label="Layer2Wallet home"
   >
-    <img
-      src={logoUrl}
-      alt="Layer2Wallet"
-      className="h-9 w-auto sm:h-10"
-    />
+    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#536CF1] text-white sm:h-10 sm:w-10">
+      <Wallet className="h-5 w-5" strokeWidth={2} />
+    </span>
+    <span className="text-lg font-bold tracking-tight text-slate-900">Layer2Wallet</span>
   </Link>
 
   {/* Right side */}
