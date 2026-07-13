@@ -87,7 +87,7 @@ const RegisterWalletPage: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <div className="rounded-2xl border border-[#dbeafe] bg-white p-6 shadow-lg sm:p-8">
+      <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Create your wallet</h1>
         <p className="mb-6 text-sm text-[#6b7280]">
           Choose a username and password. Your recovery phrase is generated locally — we never custody your keys or
@@ -151,14 +151,14 @@ const RegisterWalletPage: React.FC = () => {
             <button
               type="button"
               onClick={createAccount}
-              className="mb-4 w-full rounded-xl bg-[#2297D1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1d81b2]"
+              className="mb-4 w-full rounded-xl bg-[#536CF1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#4558d4]"
             >
               Generate wallet
             </button>
 
             <p className="mb-0 text-center text-sm text-[#6b7280]">
               Already have a recovery phrase?{' '}
-              <Link to="/import-wallet" className="text-[#2297D1]">
+              <Link to="/import-wallet" className="text-[#536CF1]">
                 Import wallet
               </Link>
             </p>
@@ -176,7 +176,7 @@ const RegisterWalletPage: React.FC = () => {
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#9ca3af]">Wallet address</p>
               <div className="flex items-start gap-2 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-3">
                 <code className="flex-1 break-all text-xs text-[#111827]">{address}</code>
-                <button type="button" className="shrink-0 text-[#2297D1]" onClick={() => void copyText(address, 'address')}>
+                <button type="button" className="shrink-0 text-[#536CF1]" onClick={() => void copyText(address, 'address')}>
                   {copiedField === 'address' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </button>
               </div>
@@ -187,7 +187,7 @@ const RegisterWalletPage: React.FC = () => {
                 <p className="mb-0 text-xs font-semibold uppercase tracking-wide text-[#9ca3af]">
                   Recovery phrase — write it down
                 </p>
-                <button type="button" className="text-xs font-medium text-[#2297D1]" onClick={() => void copyText(mnemonic, 'phrase')}>
+                <button type="button" className="text-xs font-medium text-[#536CF1]" onClick={() => void copyText(mnemonic, 'phrase')}>
                   {copiedField === 'phrase' ? 'Copied' : 'Copy all'}
                 </button>
               </div>
@@ -214,7 +214,7 @@ const RegisterWalletPage: React.FC = () => {
               onClick={() => void finishSetup()}
               className={cn(
                 'w-full rounded-xl px-6 py-3 text-sm font-semibold text-white',
-                savedPhrase && !saving ? 'bg-[#2297D1] hover:bg-[#1d81b2]' : 'cursor-not-allowed bg-[#9ca3af]',
+                savedPhrase && !saving ? 'bg-[#536CF1] hover:bg-[#4558d4]' : 'cursor-not-allowed bg-[#9ca3af]',
               )}
             >
               {saving ? 'Saving…' : 'Open my wallet'}

@@ -39,7 +39,7 @@ const UnlockWalletModal: React.FC<UnlockWalletModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <form
         onSubmit={(e) => void submit(e)}
-        className="w-full max-w-md rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-xl"
       >
         <h2 className="mb-2 text-lg font-bold">{title}</h2>
         <p className="mb-4 text-sm text-[#6b7280]">
@@ -51,7 +51,7 @@ const UnlockWalletModal: React.FC<UnlockWalletModalProps> = ({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Wallet password"
-          className="mb-4 w-full rounded-xl border border-[#d1d5db] px-3 py-2.5 text-sm"
+          className="mb-4 w-full rounded-xl border border-[#d1d5db] px-3 py-2.5 text-sm outline-none focus:border-[#536CF1] focus:ring-2 focus:ring-[#536CF1]/25"
           autoFocus
         />
 
@@ -74,7 +74,7 @@ const UnlockWalletModal: React.FC<UnlockWalletModalProps> = ({
             disabled={loading || !password}
             className={cn(
               'flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white',
-              loading || !password ? 'bg-[#9ca3af]' : 'bg-[#2297D1] hover:bg-[#1d81b2]',
+              loading || !password ? 'bg-[#9ca3af]' : 'bg-[#536CF1] hover:bg-[#4558d4]',
             )}
           >
             {loading ? 'Unlocking…' : 'Unlock'}

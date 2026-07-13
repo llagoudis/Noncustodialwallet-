@@ -48,10 +48,10 @@ const LegalPage: React.FC = () => {
 
   return (
     <CaseStudyLayout>
-      <Link to="/" className="mb-4 inline-block text-sm text-[#2297D1] no-underline hover:underline">
+      <Link to="/" className="mb-4 inline-block text-sm text-[#536CF1] no-underline hover:underline">
         ← Back to demo
       </Link>
-      <article className="rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm sm:p-8">
+      <article className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-sm sm:p-8">
         <h1 className="mb-4 text-2xl font-bold">{title}</h1>
         <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#374151]">{body}</pre>
       </article>
