@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Copy, Check, KeyRound, LogOut, RefreshCw } from 'lucide-react';
 import CaseStudyLayout from './CaseStudyLayout';
@@ -6,6 +6,7 @@ import RequireCaseStudyWallet from './RequireCaseStudyWallet';
 import WalletActionButtons from './WalletActionButtons';
 import UnlockWalletModal from './UnlockWalletModal';
 import {
+  CaseStudyWallet,
   clearCaseStudyWallet,
   getCaseStudyWallet,
   isWalletSessionUnlocked,
@@ -26,7 +27,7 @@ import { clearSessionMnemonic, getSessionMnemonic, setSessionMnemonic } from '..
 
 const WalletPageContent: React.FC = () => {
   const navigate = useNavigate();
-  const wallet = getCaseStudyWallet();
+  const [wallet, setWallet] = useState<CaseStudyWallet | null>(() => getCaseStudyWallet());
   const [assets, setAssets] = useState<AssetBalance[]>([]);
   const [totalUsd, setTotalUsd] = useState(0);
   const [loadingBalances, setLoadingBalances] = useState(true);
@@ -35,31 +36,54 @@ const WalletPageContent: React.FC = () => {
   const [revealedPhrase, setRevealedPhrase] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(isWalletSessionUnlocked());
   const [activeNetwork, setActiveNetwork] = useState<NetworkId | 'all'>('all');
-
-  const [addressRevision, setAddressRevision] = useState(0);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const hasLoadedOnceRef = useRef(false);
+  const fetchSeqRef = useRef(0);
 
   const chainAddresses = useMemo(() => {
     if (!wallet) return null;
-    void addressRevision;
     return getWalletChainAddresses(wallet, getSessionMnemonic());
-  }, [wallet, addressRevision]);
+  }, [wallet]);
 
-  const loadBalances = useCallback(async (showLoading = false) => {
-    if (!wallet || !chainAddresses?.evm) return;
-    if (showLoading) setLoadingBalances(true);
-    try {
-      const snapshot = await fetchMultiChainBalances(chainAddresses);
-      setAssets(snapshot.assets);
-      setTotalUsd(snapshot.totalUsdApprox);
-    } finally {
-      setLoadingBalances(false);
-    }
-  }, [wallet, chainAddresses]);
+  const addressKey = chainAddresses
+    ? `${chainAddresses.evm}|${chainAddresses.bitcoin}|${chainAddresses.tron}`
+    : '';
+
+  const loadBalances = useCallback(
+    async (showLoading = false) => {
+      if (!chainAddresses?.evm) return;
+
+      const fetchId = ++fetchSeqRef.current;
+      const showSpinner = showLoading && !hasLoadedOnceRef.current;
+      if (showSpinner) setLoadingBalances(true);
+
+      try {
+        const snapshot = await fetchMultiChainBalances(chainAddresses);
+        if (fetchId !== fetchSeqRef.current) return;
+
+        setAssets(snapshot.assets);
+        setTotalUsd(snapshot.totalUsdApprox);
+        hasLoadedOnceRef.current = true;
+        setHasLoadedOnce(true);
+      } finally {
+        if (fetchId === fetchSeqRef.current) {
+          setLoadingBalances(false);
+        }
+      }
+    },
+    [chainAddresses],
+  );
 
   useEffect(() => {
     document.title = 'Layer2wallet · Wallet';
+  }, []);
+
+  useEffect(() => {
+    if (!addressKey) return;
     void loadBalances(true);
-  }, [loadBalances]);
+  }, [addressKey, loadBalances]);
+
+  const showBalancePlaceholder = loadingBalances && !hasLoadedOnce;
 
   if (!wallet || !chainAddresses) return null;
 
@@ -94,8 +118,8 @@ const WalletPageContent: React.FC = () => {
     setUnlocked(true);
     setRevealedPhrase(phrase);
     ensureChainAddresses(wallet, phrase);
-    setAddressRevision((n) => n + 1);
-    void loadBalances(true);
+    setWallet(getCaseStudyWallet());
+    void loadBalances(false);
   };
 
   const lockWallet = () => {
@@ -129,8 +153,8 @@ const WalletPageContent: React.FC = () => {
             </span>
           </div>
           <p className="mb-1 text-sm text-white/70">Total balance</p>
-          <p className="mb-0 text-4xl font-bold tracking-tight">
-            {loadingBalances ? '—' : `$${totalUsd.toFixed(2)}`}
+          <p className="mb-0 text-4xl font-bold tracking-tight tabular-nums">
+            {showBalancePlaceholder ? '—' : `$${totalUsd.toFixed(2)}`}
           </p>
           <p className="mt-2 mb-0 text-xs text-white/50">
             Non-custodial · Bitcoin, Ethereum, TRON & Polygon from one recovery phrase
@@ -212,11 +236,11 @@ const WalletPageContent: React.FC = () => {
                             <p className="mb-0 text-xs text-[#6b7280]">{token.name}</p>
                           </div>
                           <div className="text-right">
-                            <p className="mb-0 text-sm font-semibold text-[#111827]">
-                              {loadingBalances ? '—' : token.balance}
+                            <p className="mb-0 text-sm font-semibold text-[#111827] tabular-nums">
+                              {showBalancePlaceholder ? '—' : token.balance}
                             </p>
                             <p className="mb-0 text-xs text-[#6b7280]">
-                              {loadingBalances ? '' : `≈ $${token.balanceUsdApprox}`}
+                              {showBalancePlaceholder ? '' : `≈ $${token.balanceUsdApprox}`}
                             </p>
                           </div>
                         </div>
