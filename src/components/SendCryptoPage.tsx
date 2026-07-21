@@ -82,8 +82,12 @@ const SendCryptoPageContent: React.FC = () => {
 
       <div className="rounded-2xl border border-[#c7d0fc] bg-white p-6 shadow-lg sm:p-8">
         <h1 className="mb-2 text-2xl font-bold">Send crypto</h1>
-        <p className="mb-6 text-sm text-[#6b7280]">
+        <p className="mb-2 text-sm text-[#6b7280]">
           Withdraw from your non-custodial wallet. Transactions are signed locally with your recovery phrase.
+        </p>
+        <p className="mb-6 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3 text-xs text-[#6b7280]">
+          Sending is enabled on <strong className="text-[#111827]">Polygon</strong> (USDT & USDC). Bitcoin, Ethereum,
+          and TRON balances are shown in your wallet — on-chain send for those networks is coming soon.
         </p>
 
         {txHash ? (

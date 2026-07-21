@@ -1,10 +1,14 @@
 import { clearSessionMnemonic } from './caseStudySession';
+import { ChainAddresses } from './chainAddresses';
 
 const STORAGE_KEY = 'layer2Wallet';
 
 export interface CaseStudyWallet {
   username: string;
+  /** Primary EVM address (Polygon / Ethereum). */
   address: string;
+  /** Per-chain receive addresses derived from the same recovery phrase. */
+  chainAddresses?: ChainAddresses;
   createdAt: string;
   salt: string;
   encryptedMnemonic: string;

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Copy, Check, KeyRound, LogOut, RefreshCw } from 'lucide-react';
 import CaseStudyLayout from './CaseStudyLayout';
@@ -11,43 +11,78 @@ import {
   isWalletSessionUnlocked,
   setWalletSessionUnlocked,
 } from '../utils/caseStudyWallet';
-import { decryptMnemonic, fetchTokenBalances, TokenBalance } from '../utils/caseStudyCrypto';
-import { clearSessionMnemonic, setSessionMnemonic } from '../utils/caseStudySession';
+import {
+  decryptMnemonic,
+  ensureChainAddresses,
+  getWalletChainAddresses,
+} from '../utils/caseStudyCrypto';
+import {
+  AssetBalance,
+  fetchMultiChainBalances,
+  groupAssetsByNetwork,
+} from '../utils/multiChainBalances';
+import { WALLET_NETWORKS, NetworkId } from '../utils/walletNetworks';
+import { clearSessionMnemonic, getSessionMnemonic, setSessionMnemonic } from '../utils/caseStudySession';
 
 const WalletPageContent: React.FC = () => {
   const navigate = useNavigate();
   const wallet = getCaseStudyWallet();
-  const walletAddress = wallet?.address;
-  const [balances, setBalances] = useState<TokenBalance[]>([]);
+  const [assets, setAssets] = useState<AssetBalance[]>([]);
+  const [totalUsd, setTotalUsd] = useState(0);
   const [loadingBalances, setLoadingBalances] = useState(true);
   const [copied, setCopied] = useState(false);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [revealedPhrase, setRevealedPhrase] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(isWalletSessionUnlocked());
+  const [activeNetwork, setActiveNetwork] = useState<NetworkId | 'all'>('all');
+
+  const [addressRevision, setAddressRevision] = useState(0);
+
+  const chainAddresses = useMemo(() => {
+    if (!wallet) return null;
+    void addressRevision;
+    return getWalletChainAddresses(wallet, getSessionMnemonic());
+  }, [wallet, addressRevision]);
 
   const loadBalances = useCallback(async (showLoading = false) => {
-    if (!walletAddress) return;
+    if (!wallet || !chainAddresses?.evm) return;
     if (showLoading) setLoadingBalances(true);
     try {
-      const data = await fetchTokenBalances(walletAddress);
-      setBalances(data);
+      const snapshot = await fetchMultiChainBalances(chainAddresses);
+      setAssets(snapshot.assets);
+      setTotalUsd(snapshot.totalUsdApprox);
     } finally {
       setLoadingBalances(false);
     }
-  }, [walletAddress]);
+  }, [wallet, chainAddresses]);
 
   useEffect(() => {
     document.title = 'Layer2wallet · Wallet';
     void loadBalances(true);
   }, [loadBalances]);
 
-  if (!wallet) return null;
+  if (!wallet || !chainAddresses) return null;
 
-  const totalUsd = balances.reduce((sum, t) => sum + Number.parseFloat(t.balanceUsdApprox || '0'), 0);
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(wallet.address)}`;
+  const grouped = groupAssetsByNetwork(assets);
+  const visibleNetworks =
+    activeNetwork === 'all'
+      ? WALLET_NETWORKS
+      : WALLET_NETWORKS.filter((n) => n.id === activeNetwork);
+
+  const displayAddress =
+    activeNetwork === 'all' || activeNetwork === 'ethereum' || activeNetwork === 'polygon'
+      ? chainAddresses.evm
+      : activeNetwork === 'bitcoin'
+        ? chainAddresses.bitcoin
+        : chainAddresses.tron;
+
+  const qrUrl = displayAddress
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(displayAddress)}`
+    : '';
 
   const copyAddress = async () => {
-    await navigator.clipboard.writeText(wallet.address);
+    if (!displayAddress) return;
+    await navigator.clipboard.writeText(displayAddress);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
@@ -58,6 +93,9 @@ const WalletPageContent: React.FC = () => {
     setWalletSessionUnlocked(true);
     setUnlocked(true);
     setRevealedPhrase(phrase);
+    ensureChainAddresses(wallet, phrase);
+    setAddressRevision((n) => n + 1);
+    void loadBalances(true);
   };
 
   const lockWallet = () => {
@@ -75,6 +113,7 @@ const WalletPageContent: React.FC = () => {
   };
 
   const phraseWords = revealedPhrase?.split(' ').filter(Boolean) ?? [];
+  const missingMultiChain = !wallet.chainAddresses && !chainAddresses.bitcoin;
 
   return (
     <CaseStudyLayout>
@@ -85,23 +124,55 @@ const WalletPageContent: React.FC = () => {
               <p className="mb-1 text-xs uppercase tracking-wide text-white/60">Welcome back</p>
               <h1 className="mb-0 text-xl font-bold">{wallet.username}</h1>
             </div>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium">Polygon</span>
+            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium">
+              {WALLET_NETWORKS.length} networks
+            </span>
           </div>
           <p className="mb-1 text-sm text-white/70">Total balance</p>
           <p className="mb-0 text-4xl font-bold tracking-tight">
             {loadingBalances ? '—' : `$${totalUsd.toFixed(2)}`}
           </p>
           <p className="mt-2 mb-0 text-xs text-white/50">
-            Non-custodial · You control your keys and recovery phrase
+            Non-custodial · Bitcoin, Ethereum, TRON & Polygon from one recovery phrase
           </p>
         </div>
 
         <div className="p-6">
           <WalletActionButtons className="mb-6" />
 
+          <div className="mb-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveNetwork('all')}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                activeNetwork === 'all' ? 'bg-[#536CF1] text-white' : 'bg-[#f1f5f9] text-slate-600'
+              }`}
+            >
+              All networks
+            </button>
+            {WALLET_NETWORKS.map((network) => (
+              <button
+                key={network.id}
+                type="button"
+                onClick={() => setActiveNetwork(network.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                  activeNetwork === network.id ? 'bg-[#536CF1] text-white' : 'bg-[#f1f5f9] text-slate-600'
+                }`}
+              >
+                {network.name}
+              </button>
+            ))}
+          </div>
+
+          {missingMultiChain && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              Unlock your wallet once to derive Bitcoin and TRON addresses from your recovery phrase.
+            </p>
+          )}
+
           <div className="mb-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="mb-0 text-sm font-bold text-[#111827]">Tokens</h2>
+              <h2 className="mb-0 text-sm font-bold text-[#111827]">Assets</h2>
               <button
                 type="button"
                 onClick={() => void loadBalances(false)}
@@ -111,39 +182,80 @@ const WalletPageContent: React.FC = () => {
                 Refresh
               </button>
             </div>
-            <div className="space-y-2">
-              {balances.map((token) => (
-                <div
-                  key={token.key}
-                  className="flex items-center justify-between rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3"
-                >
-                  <div>
-                    <p className="mb-0 text-sm font-semibold text-[#111827]">{token.symbol}</p>
-                    <p className="mb-0 text-xs text-[#6b7280]">{token.name}</p>
+
+            <div className="space-y-4">
+              {visibleNetworks.map((network) => {
+                const networkAssets = grouped.get(network.id) ?? [];
+                if (networkAssets.length === 0 && activeNetwork !== 'all' && activeNetwork !== network.id) {
+                  return null;
+                }
+
+                return (
+                  <div key={network.id}>
+                    <div className="mb-2 flex items-center gap-2">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: network.accent }}
+                      />
+                      <h3 className="mb-0 text-xs font-semibold uppercase tracking-wide text-[#6b7280]">
+                        {network.name}
+                      </h3>
+                    </div>
+                    <div className="space-y-2">
+                      {networkAssets.map((token) => (
+                        <div
+                          key={token.id}
+                          className="flex items-center justify-between rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3"
+                        >
+                          <div>
+                            <p className="mb-0 text-sm font-semibold text-[#111827]">{token.symbol}</p>
+                            <p className="mb-0 text-xs text-[#6b7280]">{token.name}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="mb-0 text-sm font-semibold text-[#111827]">
+                              {loadingBalances ? '—' : token.balance}
+                            </p>
+                            <p className="mb-0 text-xs text-[#6b7280]">
+                              {loadingBalances ? '' : `≈ $${token.balanceUsdApprox}`}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="mb-0 text-sm font-semibold text-[#111827]">{token.balance}</p>
-                    <p className="mb-0 text-xs text-[#6b7280]">≈ ${token.balanceUsdApprox}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div className="mb-6 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9ca3af]">Wallet address</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9ca3af]">
+              {activeNetwork === 'all' ? 'Primary address (EVM)' : `${getNetworkLabel(activeNetwork)} address`}
+            </p>
             <div className="flex items-start gap-3">
-              <img src={qrUrl} alt="" className="hidden h-20 w-20 rounded-lg border border-[#e5e7eb] bg-white p-1 sm:block" />
+              {qrUrl && (
+                <img
+                  src={qrUrl}
+                  alt=""
+                  className="hidden h-20 w-20 rounded-lg border border-[#e5e7eb] bg-white p-1 sm:block"
+                />
+              )}
               <div className="flex-1">
-                <code className="break-all text-xs text-[#111827]">{wallet.address}</code>
-                <button
-                  type="button"
-                  onClick={() => void copyAddress()}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#536CF1]"
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? 'Copied' : 'Copy address'}
-                </button>
+                {displayAddress ? (
+                  <code className="break-all text-xs text-[#111827]">{displayAddress}</code>
+                ) : (
+                  <p className="mb-0 text-xs text-[#6b7280]">Unlock wallet to show this network address.</p>
+                )}
+                {displayAddress && (
+                  <button
+                    type="button"
+                    onClick={() => void copyAddress()}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#536CF1]"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? 'Copied' : 'Copy address'}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -205,6 +317,10 @@ const WalletPageContent: React.FC = () => {
     </CaseStudyLayout>
   );
 };
+
+function getNetworkLabel(id: NetworkId): string {
+  return WALLET_NETWORKS.find((n) => n.id === id)?.name ?? id;
+}
 
 const WalletPage: React.FC = () => (
   <RequireCaseStudyWallet>

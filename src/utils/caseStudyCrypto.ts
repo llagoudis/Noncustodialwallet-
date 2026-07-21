@@ -1,4 +1,5 @@
 import { ethers } from 'ethers';
+import { deriveAllChainAddresses, ChainAddresses } from './chainAddresses';
 import {
   CaseStudyWallet,
   saveCaseStudyWalletRecord,
@@ -115,13 +116,42 @@ export async function createWalletRecord(
   address: string,
 ): Promise<CaseStudyWallet> {
   const encrypted = await encryptMnemonic(mnemonic, password);
+  const chainAddresses = deriveAllChainAddresses(mnemonic);
   const record: CaseStudyWallet = {
     username: username.trim(),
-    address,
+    address: address || chainAddresses.evm,
+    chainAddresses,
     createdAt: new Date().toISOString(),
     ...encrypted,
   };
   return saveCaseStudyWalletRecord(record);
+}
+
+/** Resolve chain addresses for wallets created before multi-chain support. */
+export function ensureChainAddresses(
+  wallet: CaseStudyWallet,
+  mnemonic?: string | null,
+): ChainAddresses {
+  if (wallet.chainAddresses) {
+    return wallet.chainAddresses;
+  }
+
+  if (mnemonic) {
+    const chainAddresses = deriveAllChainAddresses(mnemonic);
+    const updated: CaseStudyWallet = { ...wallet, chainAddresses, address: chainAddresses.evm };
+    saveCaseStudyWalletRecord(updated);
+    return chainAddresses;
+  }
+
+  return {
+    evm: wallet.address,
+    bitcoin: '',
+    tron: '',
+  };
+}
+
+export function getWalletChainAddresses(wallet: CaseStudyWallet, mnemonic?: string | null): ChainAddresses {
+  return ensureChainAddresses(wallet, mnemonic);
 }
 
 export function getPolygonProvider(): ethers.JsonRpcProvider {
